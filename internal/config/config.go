@@ -41,8 +41,7 @@ func Read() (Config, error) {
 }
 
 func getConfigFilePath() (string, error) {
-	//home, err := os.UserHomeDir()    - using different method as the project is not in home/user directory
-	home, err := os.Getwd()
+	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
