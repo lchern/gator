@@ -9,6 +9,24 @@ import (
 	"time"
 )
 
+func handlerListFeeds(s *state, cmd command) error {
+	if len(cmd.Args) != 0 {
+		return fmt.Errorf("usage: %s", cmd.Name)
+	}
+
+	feeds, err := s.db.GetFeeds(context.Background())
+	if err != nil {
+		return fmt.Errorf("couldn't fetch feeds: %w", err)
+	}
+
+	fmt.Println("Feeds:")
+	printFeeds(s,feeds)
+	fmt.Println("========================================")
+
+	return nil
+}
+
+
 func handlerAddFeed(s *state, cmd command) error {
 	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
 	if err != nil {
@@ -44,9 +62,24 @@ func handlerAddFeed(s *state, cmd command) error {
 
 func printFeed(feed database.Feed) {
 	fmt.Printf("* ID: 			%s\n", feed.ID)
-	fmt.Printf("* Created At:   	%v\n", feed.CreatedAt)
-	fmt.Printf("* Updated At:   	%v\n", feed.UpdatedAt)
-	fmt.Printf("* Name: 		%s\n", feed.Name)
+	fmt.Printf("* Created At:   		%v\n", feed.CreatedAt)
+	fmt.Printf("* Updated At:   		%v\n", feed.UpdatedAt)
+	fmt.Printf("* Name: 			%s\n", feed.Name)
 	fmt.Printf("* URL: 			%s\n", feed.Url)
-	fmt.Printf("* UserID: 		%s\n", feed.UserID)
+	fmt.Printf("* UserID: 			%s\n", feed.UserID)
+}
+
+func printFeeds(s *state, feeds []database.Feed) {
+	for _, feed := range feeds {
+		userName, err := s.db.GetUserByID(context.Background(), feed.UserID)
+		if err != nil {
+			fmt.Printf("Error fetching user name for feed %s: %v\n", feed.Name, err)
+			continue
+		}
+
+		fmt.Printf("* Feed Name:		%s\n", feed.Name)
+		fmt.Printf("* URL:			%s\n", feed.Url)
+		fmt.Printf("* User Name:		%s\n", userName)
+		fmt.Println()
+	}
 }
